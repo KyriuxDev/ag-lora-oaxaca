@@ -21,8 +21,12 @@ donde ck(x) = 1 si la localidad k llega al destino en H saltos o menos.
 
 import csv
 import math
+import os
 import random
 from collections import deque
+
+# Carpeta donde está este archivo: así funciona aunque se ejecute desde otra carpeta
+AQUI = os.path.dirname(os.path.abspath(__file__))
 
 # ----------------------------------------------------------------------
 # Datos del problema
@@ -94,7 +98,7 @@ def hay_enlace(a, b):
 
 def construir_problema():
     localidades = []
-    with open("datos/localidades_zm_oaxaca.csv", encoding="utf-8") as f:
+    with open(os.path.join(AQUI, "datos", "localidades_zm_oaxaca.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
             pob = int(r["poblacion_2020"])
             if float(r["distancia_zocalo_km"]) > RADIO_KM or pob < POBLACION_MIN:
@@ -108,7 +112,7 @@ def construir_problema():
     # Sitios candidatos: una azotea en cada comunidad y los cerros de datos/cerros.csv
     sitios = [{"nombre": "Azotea " + l["nombre"], "costo": COSTO_ACCESO,
                "x": l["x"], "y": l["y"], "tipo": "acceso"} for l in localidades]
-    with open("datos/cerros.csv", encoding="utf-8") as f:
+    with open(os.path.join(AQUI, "datos", "cerros.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
             x, y = a_metros(float(r["latitud"]), float(r["longitud"]))
             sitios.append({"nombre": r["nombre"], "costo": COSTO_TRONCAL,
@@ -298,7 +302,7 @@ def main():
             print("  %s: sin ruta" % nombre)
 
     # Para verlo en un mapa (Google My Maps acepta este CSV)
-    with open("resultado_red.csv", "w", newline="", encoding="utf-8") as fsal:
+    with open(os.path.join(AQUI, "resultado_red.csv"), "w", newline="", encoding="utf-8") as fsal:
         w = csv.writer(fsal)
         w.writerow(["nombre", "tipo", "latitud", "longitud", "instalado"])
         for i, pt in enumerate(p["puntos"]):
